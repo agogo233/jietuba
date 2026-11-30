@@ -37,11 +37,11 @@ jobs:
         id: qt
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: cpp/.sdk/6.11.0/msvc2022_64_static
-          key: static-qt-6.11.0-x64-${{ hashFiles('cpp/scripts/build_static_qt.ps1') }}
+          path: cpp/.sdk/6.12.1/msvc2022_64_static
+          key: static-qt-6.12.1-x64-${{ hashFiles('cpp/scripts/build_qt.ps1', 'cpp/scripts/qt_sdk.ps1', 'cpp/scripts/qt_patches/**') }}
 
       - if: steps.qt.outputs.cache-hit != 'true'
-        run: .\scripts\build_static_qt.ps1 -Arch x64
+        run: .\scripts\build_qt.ps1 -Arch x64 -Static
 
       - name: Cache ONNX Runtime
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

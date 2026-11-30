@@ -45,7 +45,8 @@ void HistoryNavigatorTests::empty_history() {
                                [] { return true; }, [&toasts](const QString &m) { toasts.append(m); });
     QVERIFY(!navigator.step_older());
     QCOMPARE(toasts.size(), 1);
-    QVERIFY(navigator.step_newer());
+    // Not browsing: there is nothing newer to step to, so both returns report it.
+    QVERIFY(!navigator.step_newer());
     QVERIFY(!navigator.return_to_current());
 }
 
