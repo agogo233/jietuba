@@ -72,9 +72,9 @@ void edit_target(SettingsDialog *dialog, const QString &id) {
     std::vector<upload::Target> others;
     for (const auto &target : targets)
         if (target.id != initial.id) others.push_back(target);
-    UploadTargetDialog editor(initial, others, is_new, dialog);
-    if (exec_dialog(&editor, dialog) != QDialog::Accepted) return;
-    const auto edited = editor.target();
+    GuardedDialog<UploadTargetDialog> editor(initial, others, is_new, dialog);
+    if (exec_dialog(editor.get(), dialog) != QDialog::Accepted) return;
+    const auto edited = editor->target();
     QString default_id = config->get_upload_default_target();
     if (is_new) {
         if (targets.empty()) default_id = edited.id;
@@ -118,7 +118,7 @@ SettingsCardGroup *build_group(SettingsDialog *dialog, QWidget *view) {
 
     auto *list_card = new SettingCard(upload_icon(), dialog->tr_text("Upload Targets"),
                                       dialog->tr_text("S3-compatible storage such as AWS S3, Cloudflare R2, Alibaba Cloud OSS, Tencent Cloud COS or MinIO."), group);
-    auto *add_button = new PushButton(dialog->tr_text("Add"), list_card);
+    auto *add_button = new PushButton(dialog->tr_text("Add"), list_card->controlContainer);
     add_button->setObjectName("upload_add_button");
     adjust_button_width(add_button, 60);
     QObject::connect(add_button, &QPushButton::clicked, dialog, [dialog] { edit_target(dialog, {}); });
@@ -130,11 +130,12 @@ SettingsCardGroup *build_group(SettingsDialog *dialog, QWidget *view) {
         auto *card = new SettingCard(upload_icon(), target.name, where, group);
         card->setObjectName("upload_target_" + target.id);
         const QString id = target.id;
-        auto *edit = new PushButton(dialog->tr_text("Edit"), card);
+        auto *edit = new PushButton(dialog->tr_text("Edit"), card->controlContainer);
         edit->setObjectName("upload_edit_" + id);
-        auto *remove = new PushButton(dialog->tr_text("Delete"), card);
+        auto *remove = new PushButton(dialog->tr_text("Delete"), card->controlContainer);
         remove->setObjectName("upload_delete_" + id);
-        for (auto *button : {edit, remove}) adjust_button_width(button, 60);
+        // Both buttons share one control column. Their size hints already include padding.
+        for (auto *button : {edit, remove}) adjust_button_width(button, 60, 0);
         QObject::connect(edit, &QPushButton::clicked, dialog, [dialog, id] { edit_target(dialog, id); });
         QObject::connect(remove, &QPushButton::clicked, dialog, [dialog, id] { delete_target(dialog, id); });
         card->addControl(edit);

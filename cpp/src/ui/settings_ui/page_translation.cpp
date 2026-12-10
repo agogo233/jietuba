@@ -20,11 +20,13 @@
 #include "ui/settings_ui/pages.h"
 #include "ui/settings_ui/search.h"
 #include <QAbstractButton>
+#include <QBuffer>
 #include <QButtonGroup>
 #include <QDate>
 #include <QDesktopServices>
 #include <QEvent>
 #include <QFrame>
+#include <QImage>
 #include <QLocale>
 #include <QMenu>
 #include <QPainter>
@@ -719,6 +721,25 @@ QString model_name(SettingsDialog *dialog, const ProviderMetadata &metadata) {
     return {};
 }
 
+// A glyph sits on the baseline and reads low beside the text; an inline image is centred on it.
+QString status_dot_html(const QColor &color, int diameter) {
+    QImage dot(diameter, diameter, QImage::Format_ARGB32_Premultiplied);
+    dot.fill(Qt::transparent);
+    QPainter painter(&dot);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(color);
+    painter.drawEllipse(QRectF(0, 0, diameter, diameter));
+    painter.end();
+    QByteArray png;
+    QBuffer buffer(&png);
+    buffer.open(QIODevice::WriteOnly);
+    dot.save(&buffer, "PNG");
+    return QString("<img src=\"data:image/png;base64,%1\" width=\"%2\" height=\"%2\" style=\"vertical-align: middle\">")
+        .arg(QString::fromLatin1(png.toBase64()))
+        .arg(diameter);
+}
+
 // Whether the engine in use is ready, under its name in the options; a link to its card.
 void apply_engine_status(TranslationPage &page) {
     if (!page.engine_card) return;
@@ -745,11 +766,8 @@ void apply_engine_status(TranslationPage &page) {
     }
     const QString dot_color = view.configured ? t.success : t.danger;
     page.engine_card->setContent(text.isEmpty() ? QString()
-                                                : QString("<a href=\"configure\" style=\"color: %1; text-decoration: none;\"><span style=\"color: %2; font-size: %3px;\">"
-                                                          "&#9679;</span>&nbsp;%4</a>")
-                                                      .arg(color, dot_color)
-                                                      .arg(dialog_scaled(9))
-                                                      .arg(text.toHtmlEscaped()));
+                                                : QString("<a href=\"configure\" style=\"color: %1; text-decoration: none;\">%2&nbsp;%3</a>")
+                                                      .arg(color, status_dot_html(QColor(dot_color), dialog_scaled(6)), text.toHtmlEscaped()));
     if (page.options_group) page.options_group->refreshHeight();
 }
 
@@ -1008,7 +1026,7 @@ QString voice_label(const VoiceInfo &voice) {
 }
 
 ComboBox *speech_style_combo(SettingsDialog *dialog, SettingCard *card, const QString &key, const std::vector<std::pair<QString, int>> &items) {
-    auto *combo = new ComboBox(card);
+    auto *combo = new ComboBox(card->controlContainer);
     for (const auto &[label, value] : items) combo->addItem(label, value);
     int index = combo->findData(dialog->config_manager->get_app_setting(key));
     if (index < 0) index = combo->findData(dialog->config_manager->app_defaults().value(key));
@@ -1091,7 +1109,7 @@ SettingsCardGroup *build_speech_group(SettingsDialog *dialog, QWidget *page, std
     dialog->speech_voice_combos.clear();
     for (const auto &key : keys) {
         auto *card = new SettingCard(FluentIcon::Language, titles.value(key), {}, group);
-        auto *combo = new ComboBox(card);
+        auto *combo = new ComboBox(card->controlContainer);
         combo->addItem(dialog->tr_text("Auto"), QString());
         for (const auto &voice : voices)
             if (voice_language_key(voice.locale) == key) combo->addItem(voice_label(voice), voice.token);
@@ -1127,7 +1145,7 @@ SettingsCardGroup *build_speech_group(SettingsDialog *dialog, QWidget *page, std
 
     auto *add_card = new SettingCard(FluentIcon::Download, dialog->tr_text("Add Voices"), dialog->tr_text("Install voices for more languages in Windows Settings."),
                                      group);
-    auto *open_button = new PushButton(dialog->tr_text("Open Settings"), add_card);
+    auto *open_button = new PushButton(dialog->tr_text("Open Settings"), add_card->controlContainer);
     open_button->setFixedHeight(dialog_scaled(32));
     adjust_button_width(open_button, 60);
     QObject::connect(open_button, &QPushButton::clicked, dialog, [] { QDesktopServices::openUrl(QUrl("ms-settings:speech")); });
@@ -1148,7 +1166,7 @@ SettingsCardGroup *build_options_group(const std::shared_ptr<TranslationPage> &p
     engine_card->contentLabel->setTextFormat(Qt::RichText);
     page->engine_card = engine_card;
     dialog->set_attr("translation_engine_card", engine_card);
-    auto *provider_combo = new ComboBox(engine_card);
+    auto *provider_combo = new ComboBox(engine_card->controlContainer);
     for (const auto &metadata : page->providers)
         // Brand names have no translation entry and come back unchanged; only names such as "Custom" change.
         provider_combo->addItem(dialog->tr_text(metadata.display_name.toUtf8().constData()), metadata.provider_id);
@@ -1157,7 +1175,7 @@ SettingsCardGroup *build_options_group(const std::shared_ptr<TranslationPage> &p
     dialog->set_attr("translation_provider_combo", provider_combo);
     engine_card->addControl(provider_combo);
     const QString configure_text = dialog->tr_text("Configure API");
-    auto *configure = new PushButton({}, engine_card, FluentIcon::Setting);
+    auto *configure = new PushButton({}, engine_card->controlContainer, FluentIcon::Setting);
     configure->setFixedSize(dialog_scaled(32), dialog_scaled(32));
     configure->setIconSize(QSize(dialog_scaled(16), dialog_scaled(16)));
     configure->setToolTip(configure_text);
@@ -1173,7 +1191,7 @@ SettingsCardGroup *build_options_group(const std::shared_ptr<TranslationPage> &p
     group->addSettingCard(engine_card);
 
     auto *lang_card = new SettingCard(FluentIcon::Language, dialog->tr_text("Target Language"), {}, group);
-    auto *target_combo = new ComboBox(lang_card);
+    auto *target_combo = new ComboBox(lang_card->controlContainer);
     std::vector<std::pair<QString, QString>> lang_options{{"", dialog->tr_text("Auto (System)")}};
     lang_options.insert(lang_options.end(), translation_languages().begin(), translation_languages().end());
     const QString current_lang = config->get_saved_translation_target_lang();
@@ -1189,7 +1207,7 @@ SettingsCardGroup *build_options_group(const std::shared_ptr<TranslationPage> &p
 
     auto *mode_card = new SettingCard(FluentIcon::Camera, dialog->tr_text("Screenshot Translation"),
                                       dialog->tr_text("What the translate button on the capture and long screenshot toolbars does"), group);
-    auto *mode_combo = new ComboBox(mode_card);
+    auto *mode_combo = new ComboBox(mode_card->controlContainer);
     // The labels follow SCREENSHOT_TRANSLATE_MODES.
     const char *mode_labels[] = {"Replace the original text", "Side-by-side window"};
     for (int i = 0; i < SCREENSHOT_TRANSLATE_MODES.size(); ++i) mode_combo->addItem(dialog->tr_text(mode_labels[i]), SCREENSHOT_TRANSLATE_MODES[i]);
@@ -1208,7 +1226,8 @@ SettingsCardGroup *build_options_group(const std::shared_ptr<TranslationPage> &p
 }
 
 // The providers as chips, translation APIs before language models, and the selected one's cards.
-SettingsCardGroup *build_api_group(const std::shared_ptr<TranslationPage> &page, QWidget *parent, const QString &current_provider) {
+// In pieces, a provider's card each.
+PageBuild build_api_group(std::shared_ptr<TranslationPage> page, QWidget *parent, QString current_provider) {
     SettingsDialog *dialog = page->dialog;
     auto *group = new SettingsCardGroup(dialog->tr_text("API Services"), parent, "translate");
     page->api_group = group;
@@ -1233,6 +1252,7 @@ SettingsCardGroup *build_api_group(const std::shared_ptr<TranslationPage> &page,
         cards->add_page(card);
         ids << metadata.provider_id;
         dialog->provider_sections[metadata.provider_id] = card;
+        co_await next_piece;
     }
     group->addSettingCard(cards);
     // The group's height is fixed to its content: another provider, a folded row opening or a
@@ -1252,7 +1272,7 @@ SettingsCardGroup *build_api_group(const std::shared_ptr<TranslationPage> &page,
             if (guarded) guarded->setCurrentItem(id);
         });
     picker->setCurrentItem(ids.contains(current_provider) ? current_provider : ids.value(0));
-    return group;
+    co_return group;
 }
 }
 
@@ -1321,7 +1341,7 @@ void reset_speech_voices(SettingsDialog *dialog) {
     select_speech_voices(dialog, choices);
 }
 
-QWidget *create_translation_page(SettingsDialog *dialog) {
+PageBuild create_translation_page(SettingsDialog *dialog) {
     auto *config = dialog->config_manager;
     const auto service = create_default_translation_service();
     dialog->translation_registry = service->registry;
@@ -1336,9 +1356,14 @@ QWidget *create_translation_page(SettingsDialog *dialog) {
     // The right inset keeps the cards off the scroll bar.
     layout->setContentsMargins(0, 0, dialog_scaled(10), page_bottom_margin());
     layout->setSpacing(dialog_scaled(14));
+    auto api_group = build_api_group(page, content, current_provider);
+    while (api_group.step()) co_await next_piece;
+    layout->addWidget(api_group.finish());
+    co_await next_piece;
     layout->addWidget(build_options_group(page, content, current_provider));
+    co_await next_piece;
     layout->addWidget(build_speech_group(dialog, content, {}));
-    layout->addWidget(build_api_group(page, content, current_provider));
+    co_await next_piece;
     layout->addStretch();
 
     for (const auto &metadata : page->providers) page->views[metadata.provider_id].configured = pending_configured(dialog, metadata.provider_id);
@@ -1365,7 +1390,7 @@ QWidget *create_translation_page(SettingsDialog *dialog) {
     });
 
     scroll->setWidget(content);
-    return scroll;
+    co_return scroll;
 }
 }
 

@@ -82,6 +82,10 @@
         <translation>外観</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>表示</translation>
+    </message>
+    <message>
         <source>Translation</source>
         <translation>翻訳</translation>
     </message>
@@ -845,10 +849,6 @@ Replace it?</source>
         <translation>オフ：右クリックメニューのツールバーボタンから表示します。</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>言語</translation>
-    </message>
-    <message>
         <source>Display Language</source>
         <translation>表示言語</translation>
     </message>
@@ -933,6 +933,14 @@ Replace it?</source>
     <message>
         <source>Enable if you have a paid DeepL subscription</source>
         <translation>DeepL有料プランをお持ちの場合に有効にしてください</translation>
+    </message>
+    <message>
+        <source>Use Machine Translation</source>
+        <translation>機械翻訳を使う</translation>
+    </message>
+    <message>
+        <source>Has a free quota every month; off uses the large model</source>
+        <translation>毎月の無料枠があります。オフでは大規模言語モデルで翻訳します</translation>
     </message>
     <message>
         <source>Amazon Translate</source>
@@ -3071,6 +3079,10 @@ Replace it?</source>
         <translation>貼り付け後にウィンドウを閉じる</translation>
     </message>
     <message>
+        <source>Close When Clicking Outside</source>
+        <translation>外側をクリックしたら閉じる</translation>
+    </message>
+    <message>
         <source>Move to Top After Paste</source>
         <translation>貼り付け後に先頭へ移動</translation>
     </message>
@@ -4257,6 +4269,10 @@ Items in the group will be moved back to clipboard history.</source>
         <translation>オフにすると続けて何件も貼り付けられます</translation>
     </message>
     <message>
+        <source>Turn off to keep it open while you use other windows</source>
+        <translation>オフにすると他のウィンドウを使っている間も開いたままになります</translation>
+    </message>
+    <message>
         <source>Move to Top After Paste</source>
         <translation>貼り付け後に先頭へ移動</translation>
     </message>
@@ -4311,10 +4327,6 @@ Items in the group will be moved back to clipboard history.</source>
     <message>
         <source>Add the combined content to the history as a new item</source>
         <translation>まとめた内容を新しい項目として履歴に追加します</translation>
-    </message>
-    <message>
-        <source>💡 The clipboard window's theme, font size and opacity are on the Appearance page.</source>
-        <translation>💡 クリップボードウィンドウのテーマ・文字サイズ・不透明度は「外観」ページで設定します。</translation>
     </message>
     <message>
         <source>History Limit</source>
@@ -4489,6 +4501,18 @@ This action cannot be undone.</source>
     <message>
         <source>Rect Highlight</source>
         <translation>矩形蛍光</translation>
+    </message>
+    <message>
+        <source>Freehand Line</source>
+        <translation>フリーハンド線</translation>
+    </message>
+    <message>
+        <source>Straight Line</source>
+        <translation>直線</translation>
+    </message>
+    <message>
+        <source>Straight Highlight</source>
+        <translation>直線蛍光</translation>
     </message>
     <message>
         <source>Number Style</source>
@@ -5485,7 +5509,6 @@ This action cannot be undone.</source>
     <message><source>Mask Color</source><translation>マスク色</translation></message>
     <message><source>The overlay color for unselected area. Supports transparency.</source><translation>未選択領域のオーバーレイ色。透明度に対応。</translation></message>
     <message><source>Reset to Defaults</source><translation>デフォルトに戻す</translation></message>
-    <message><source>💡 Hint: Color changes take effect on the next screenshot.</source><translation>💡 ヒント：色の変更は次のスクリーンショットから反映されます。</translation></message>
     <!-- Clipboard Appearance -->
     <message><source>Theme</source><translation>テーマ</translation></message>
     <message><source>Font Size</source><translation>文字サイズ</translation></message>
@@ -5696,10 +5719,6 @@ Replace: move the current data there; the data already in that folder will be de
 <context>
     <name>SettingsDialog</name>
     <message>
-        <source>Application</source>
-        <translation>アプリケーション</translation>
-    </message>
-    <message>
         <source>Interface Theme</source>
         <translation>外観テーマ</translation>
     </message>
@@ -5765,6 +5784,10 @@ Replace: move the current data there; the data already in that folder will be de
     </message>
     <message>
         <source>Medium</source>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>Medium size</source>
         <translation>中</translation>
     </message>
     <message>
@@ -6884,12 +6907,12 @@ gifrecorder が正しくインストールされているか確認してくだ�
         <translation>前回のスクリーンショットが透かし付きで終わっていれば、今回も同じ透かしを付け、時刻は今回のものに更新します。前回付けていなければ、今回も付けません。マウスショートカットで撮ったものも同様です。</translation>
     </message>
     <message>
-        <source>Straight Lines with Shift</source>
-        <translation>Shift で直線を引く</translation>
+        <source>Line Snap Angle with Shift</source>
+        <translation>Shift で直線をそろえる角度</translation>
     </message>
     <message>
-        <source>Hold Shift while drawing with the pen or highlighter to draw a straight line from that point. Release Shift to keep drawing freely.</source>
-        <translation>ペンや蛍光ペンで描いている途中に Shift を押すと、その位置から直線を引けます。Shift を離すと自由に描く状態に戻ります。</translation>
+        <source>Hold Shift while drawing a pen or highlighter line, or dragging its end, to snap its direction to this angle.</source>
+        <translation>ペンや蛍光ペンで Shift を押しながら直線を引くか端点をドラッグすると、向きがこの角度単位にそろいます。</translation>
     </message>
     <message>
         <source>Horizontal or Vertical</source>
@@ -7814,6 +7837,22 @@ Replace it?</source>
 </context>
 <context>
     <name>OverlayTranslation</name>
+    <message>
+        <source>Translation</source>
+        <translation>翻訳</translation>
+    </message>
+    <message>
+        <source>The translation engine is not set up yet. Set it up in Settings, then translate again.</source>
+        <translation>翻訳エンジンがまだ設定されていません。設定画面で設定してから、もう一度翻訳してください。</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>設定を開く</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
     <message>
         <source>The translation service is not configured yet.</source>
         <translation>翻訳サービスがまだ設定されていません。</translation>

@@ -81,6 +81,10 @@
         <translation>外观</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>界面</translation>
+    </message>
+    <message>
         <source>Translation</source>
         <translation>翻译</translation>
     </message>
@@ -843,10 +847,6 @@ Replace it?</source>
         <translation>关: 通过右键菜单工具栏按钮显示。</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>语言</translation>
-    </message>
-    <message>
         <source>Display Language</source>
         <translation>界面语言</translation>
     </message>
@@ -931,6 +931,14 @@ Replace it?</source>
     <message>
         <source>Enable if you have a paid DeepL subscription</source>
         <translation>付费订阅用户请启用</translation>
+    </message>
+    <message>
+        <source>Use Machine Translation</source>
+        <translation>使用机器翻译</translation>
+    </message>
+    <message>
+        <source>Has a free quota every month; off uses the large model</source>
+        <translation>每月发放免费额度；关闭时用大模型翻译</translation>
     </message>
     <message>
         <source>Amazon Translate</source>
@@ -3043,6 +3051,10 @@ Replace it?</source>
         <translation>粘贴后关闭窗口</translation>
     </message>
     <message>
+        <source>Close When Clicking Outside</source>
+        <translation>点击窗口外时关闭</translation>
+    </message>
+    <message>
         <source>Move to Top After Paste</source>
         <translation>粘贴后移到最前</translation>
     </message>
@@ -4229,6 +4241,10 @@ Items in the group will be moved back to clipboard history.</source>
         <translation>关闭后可连续粘贴多条</translation>
     </message>
     <message>
+        <source>Turn off to keep it open while you use other windows</source>
+        <translation>关闭后切到其他窗口时也保持打开</translation>
+    </message>
+    <message>
         <source>Move to Top After Paste</source>
         <translation>粘贴后移到最前</translation>
     </message>
@@ -4283,10 +4299,6 @@ Items in the group will be moved back to clipboard history.</source>
     <message>
         <source>Add the combined content to the history as a new item</source>
         <translation>把合并后的内容作为新的一条存入历史</translation>
-    </message>
-    <message>
-        <source>💡 The clipboard window's theme, font size and opacity are on the Appearance page.</source>
-        <translation>💡 剪贴板窗口的主题、字体大小和透明度在「外观」页设置。</translation>
     </message>
     <message>
         <source>History Limit</source>
@@ -4469,6 +4481,18 @@ This action cannot be undone.</source>
     <message>
         <source>Rect Highlight</source>
         <translation>矩形荧光</translation>
+    </message>
+    <message>
+        <source>Freehand Line</source>
+        <translation>自由线</translation>
+    </message>
+    <message>
+        <source>Straight Line</source>
+        <translation>直线</translation>
+    </message>
+    <message>
+        <source>Straight Highlight</source>
+        <translation>直线荧光</translation>
     </message>
     <message>
         <source>Number Style</source>
@@ -5465,7 +5489,6 @@ This action cannot be undone.</source>
     <message><source>Mask Color</source><translation>遮罩颜色</translation></message>
     <message><source>The overlay color for unselected area. Supports transparency.</source><translation>未选中区域的覆盖颜色，支持透明度。</translation></message>
     <message><source>Reset to Defaults</source><translation>恢复默认</translation></message>
-    <message><source>💡 Hint: Color changes take effect on the next screenshot.</source><translation>💡 提示：颜色修改在下次截图时生效。</translation></message>
     <!-- Clipboard Appearance -->
     <!-- Clipboard Appearance -->
     <message><source>Theme</source><translation>主题</translation></message>
@@ -5686,10 +5709,6 @@ Replace: move the current data there; the data already in that folder will be de
 <context>
     <name>SettingsDialog</name>
     <message>
-        <source>Application</source>
-        <translation>应用程序</translation>
-    </message>
-    <message>
         <source>Interface Theme</source>
         <translation>界面主题</translation>
     </message>
@@ -5755,6 +5774,10 @@ Replace: move the current data there; the data already in that folder will be de
     </message>
     <message>
         <source>Medium</source>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>Medium size</source>
         <translation>中</translation>
     </message>
     <message>
@@ -6871,12 +6894,12 @@ Make sure gifrecorder is installed correctly.</source>
         <translation>上次截图结束时带着水印，这次就加上同样的水印，时间按这次刷新；上次没有就不加。鼠标快捷键截的图也一样。</translation>
     </message>
     <message>
-        <source>Straight Lines with Shift</source>
-        <translation>按住 Shift 画直线</translation>
+        <source>Line Snap Angle with Shift</source>
+        <translation>Shift 直线对齐角度</translation>
     </message>
     <message>
-        <source>Hold Shift while drawing with the pen or highlighter to draw a straight line from that point. Release Shift to keep drawing freely.</source>
-        <translation>用画笔或荧光笔画的过程中按住 Shift，从当前位置拉出直线；松开 Shift 后接着自由画。</translation>
+        <source>Hold Shift while drawing a pen or highlighter line, or dragging its end, to snap its direction to this angle.</source>
+        <translation>画笔和荧光笔按住 Shift 画直线或拖端点时，方向按这个角度对齐。</translation>
     </message>
     <message>
         <source>Horizontal or Vertical</source>
@@ -7801,6 +7824,22 @@ Replace it?</source>
 </context>
 <context>
     <name>OverlayTranslation</name>
+    <message>
+        <source>Translation</source>
+        <translation>翻译</translation>
+    </message>
+    <message>
+        <source>The translation engine is not set up yet. Set it up in Settings, then translate again.</source>
+        <translation>翻译引擎还没有配置好。请先在设置里配置，再重新翻译。</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>打开设置</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
     <message>
         <source>The translation service is not configured yet.</source>
         <translation>翻译服务尚未配置。</translation>

@@ -19,6 +19,7 @@
 #include <QClipboard>
 #include <QFile>
 #include <QImageReader>
+#include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -698,6 +699,109 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(!env_.pastes.isEmpty(), 10000);
         QVERIFY(controller.paste_items({first->id, second->id}, {}, false, false, "horizontal"));
         QTRY_VERIFY_WITH_TIMEOUT(env_.pastes.size() >= 2, 10000);
+    }
+
+    void imagesPastedWithTextsStayBetweenThem() {
+        start_watching();
+        const auto image = record_image(solid(QSize(36, 24), Qt::blue));
+        QVERIFY(image);
+        const auto texts = add_texts({"https://example.com/a", "after"});
+        const QList<qint64> ids{texts[0], image->id, texts[1]};
+        ClipboardController controller(manager());
+        controller.auto_paste_enabled = true;
+        controller.load_history();
+        const auto restore = qScopeGuard([this] { env_.config->set_clipboard_multi_paste_keep_merged(false); });
+        env_.config->set_clipboard_multi_paste_keep_merged(true);
+        const auto merged_item = [this] { return find_item("text", [](const ClipboardItem &item) { return item.content == "https://example.com/a\r\nafter"; }); };
+
+        // Plain text leaves the image out, and is written before the call returns.
+        QVERIFY(controller.paste_items(ids, {}, false, true));
+        QTRY_VERIFY_WITH_TIMEOUT(merged_item(), 10000);
+        QVERIFY(merged_item()->html_content.value_or(QString()).isEmpty());
+        QVERIFY(manager().delete_item(merged_item()->id));
+        QTRY_COMPARE(env_.pastes.size(), 1);
+
+        int closed = 0;
+        QVERIFY(controller.paste_items(ids, [&closed] { ++closed; }));
+        QCOMPARE(closed, 1);
+        QTRY_COMPARE_WITH_TIMEOUT(env_.pastes.size(), 2, 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(merged_item(), 10000);
+        const QString html = merged_item()->html_content.value_or(QString());
+        const auto before = html.indexOf("https://example.com/a"), picture = html.indexOf("<img src=\"file:///"), after = html.indexOf("after");
+        QVERIFY2(before >= 0 && picture > before && after > picture, qPrintable(html));
+        QVERIFY2(html.contains(*image->image_id + ".png"), qPrintable(html));
+
+        // Formatted text, the same text without its formatting and an image each press the keys.
+        const qint64 formatted = merged_item()->id;
+        controller.load_history();
+        QVERIFY(controller.paste_item(formatted));
+        controller.paste_with_html = false;
+        QVERIFY(controller.paste_item(formatted));
+        controller.paste_with_html = true;
+        QVERIFY(controller.paste_item(image->id));
+        QTRY_COMPARE(env_.pastes.size(), 5);
+        QVERIFY(manager().delete_item(formatted));
+
+        // Without its library file the picture travels inside the HTML.
+        QVERIFY(QFile::remove(QDir(manager().get_images_dir().value_or(QString())).filePath(*image->image_id + ".png")));
+        QVERIFY(controller.paste_items(ids));
+        QTRY_VERIFY_WITH_TIMEOUT(merged_item(), 10000);
+        QVERIFY(merged_item()->html_content.value_or(QString()).contains("<img src=\"data:image/png;base64,"));
+        QTRY_COMPARE(env_.pastes.size(), 6);
+    }
+
+    void theKeysWaitForTheTargetThenComeApart() {
+        struct Event {
+            unsigned char vk;
+            bool up;
+            qint64 at;
+        };
+        QList<Event> events;
+        QElapsedTimer since;
+        set_key_sender_for_test([&](unsigned char vk, bool up) { events.append({vk, up, since.elapsed()}); });
+        const auto restore = qScopeGuard([] { set_key_sender_for_test({}); });
+        since.start();
+        press_paste_keys();
+        QTRY_COMPARE(events.size(), 4);
+        // Too early, the target is still taking the focus and other programs still hold the clipboard just written.
+        QVERIFY2(events[0].at >= 145, qPrintable(QString::number(events[0].at)));
+        const QList<std::pair<unsigned char, bool>> order{{VK_CONTROL, false}, {'V', false}, {'V', true}, {VK_CONTROL, true}};
+        for (qsizetype i = 0; i < events.size(); ++i) {
+            QCOMPARE(std::make_pair(events[i].vk, events[i].up), order[i]);
+            if (i > 0) QVERIFY2(events[i].at - events[i - 1].at >= 9, qPrintable(QString::number(events[i].at - events[i - 1].at)));
+        }
+    }
+
+    void imagesStayOutOfOtherMixedPastes() {
+        start_watching();
+        const auto image = record_image(solid(QSize(34, 22), Qt::darkGreen));
+        QVERIFY(image);
+        const QString path = env_.dir.filePath("mixed.txt");
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        const auto file_id = manager().add_item(QString::fromUtf8(QJsonDocument(QJsonObject{{"files", QJsonArray{path}}}).toJson(QJsonDocument::Compact)), "file");
+        const auto text = add_texts({"with a file"}).first();
+        QVERIFY(file_id);
+        ClipboardController controller(manager());
+        controller.auto_paste_enabled = true;
+        controller.load_history();
+        const auto restore = qScopeGuard([this] { env_.config->set_clipboard_multi_paste_keep_merged(false); });
+        env_.config->set_clipboard_multi_paste_keep_merged(true);
+        const auto times_pasted = [this](qint64 id) { return manager().get_item(id)->paste_count; };
+
+        // With a file, or without formatting, the image is left out and everything is written before the call returns:
+        // the window is told to close only once that worked.
+        for (const auto &[ids, with_html] : {std::pair{QList<qint64>{*file_id, image->id}, true}, {QList<qint64>{text, image->id, *file_id}, true}, {QList<qint64>{text, image->id}, false}}) {
+            controller.paste_with_html = with_html;
+            const qint64 before = times_pasted(ids.first());
+            qint64 count_on_close = -1;
+            QVERIFY(controller.paste_items(ids, [&] { count_on_close = times_pasted(ids.first()); }));
+            QCOMPARE(count_on_close, before + 1);
+            QCOMPARE(times_pasted(image->id), qint64(0));
+            QTest::qWait(700);
+        }
+        for (const auto &item : manager().get_history()) QVERIFY2(!item.html_content.value_or(QString()).contains("<img"), qPrintable(item.content));
     }
 
     void theManageWindowAddsAndEditsRealImages() {

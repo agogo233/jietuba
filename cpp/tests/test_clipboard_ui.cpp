@@ -83,8 +83,9 @@ private slots:
         // Saving checks global hotkeys against the system; the default may be taken here.
         config_->set_hotkey("");
         config_->set_clipboard_hotkey("");
-        // Kept open after deactivation, which offscreen windows never get.
+        // Kept open after pasting and after deactivation.
         config_->set_clipboard_close_after_paste(false);
+        config_->set_clipboard_close_on_click_outside(false);
         QVERIFY(ClipboardManager::instance().is_available());
     }
 
@@ -253,8 +254,7 @@ private slots:
         QCOMPARE(config_->get_clipboard_open_position(), QString("previous"));
         QCOMPARE(special_paste::load(config_), entries);
 
-        // The appearance page's clipboard section notifies the theme manager.
-        dialog.on_nav_changed(3, "appearance");
+        // The appearance group notifies the theme manager.
         auto *font_combo = dialog.attr<QComboBox>("_clip_font_combo");
         QVERIFY(font_combo && font_combo->count() > 1);
         QSignalSpy font_changed(get_theme_manager(), &ThemeManager::font_size_changed);
@@ -264,12 +264,13 @@ private slots:
         QCOMPARE(config_->get_clipboard_font_size(), font_combo->currentData().toLongLong());
 
         // Reset restores and saves the clipboard page's defaults.
-        dialog.on_nav_changed(2, "clipboard");
         reset_page(dialog);
         QCOMPARE(enabled->isChecked(), config_->app_defaults().value("clipboard_enabled").toBool());
         QCOMPARE(limit->value(), config_->app_defaults().value("clipboard_history_limit").toInt());
         QCOMPARE(position->currentData().toString(), QString("cursor"));
         QCOMPARE(config_->get_clipboard_open_position(), QString("cursor"));
+        QCOMPARE(font_changed.size(), 2);
+        QCOMPARE(config_->get_clipboard_font_size(), config_->app_defaults().value("clipboard_font_size").toLongLong());
         QCOMPARE(*dialog.clipboard_special_paste_entries, special_paste::default_entries());
         QCOMPARE(special_paste::load(config_), special_paste::default_entries());
         QCOMPARE(config_->get_clipboard_history_limit(), config_->app_defaults().value("clipboard_history_limit").toLongLong());
@@ -282,7 +283,7 @@ private slots:
         qsizetype total = 0;
         for (const auto &group : order) total += groups.value(group).size();
         QCOMPARE(total, 1531);
-        for (const char *language : {"zh", "zh_TW", "en", "ja", "ko"}) {
+        for (const char *language : {"zh", "zh_TW", "en", "ja", "ko", "ru"}) {
             const auto &names = emoji_names(language);
             for (const auto &group : order)
                 for (const auto &emoji : groups.value(group)) QVERIFY2(!emoji_name(names, emoji).isEmpty(), qPrintable(QString("%1 %2").arg(language, emoji)));
